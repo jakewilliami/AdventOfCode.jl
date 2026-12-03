@@ -102,12 +102,11 @@ end
 """
 ```julia
 opposite_direction(d::CartesianIndex{N}) -> CartesianIndex{N}
-rot180(d::CartesianIndex{2}) -> CartesianIndex{2}
 ```
 
 Given some direction offset as a Cartesian index, find the opposite one.  This is equivalent to rotating 180 degrees in 2D space.
 
-See also: [`direction`](@ref), [`is_direction`](@ref), [`rotl90`](@ref), and [`rotr90`](@ref).
+See also: [`rot180`](@ref), [`direction`](@ref), [`is_direction`](@ref), [`rotl90`](@ref), and [`rotr90`](@ref).
 """
 function opposite_direction(d::CartesianIndex{N}) where {N}
     is_direction(d) || error("$d is not a direction vector")
@@ -115,19 +114,28 @@ function opposite_direction(d::CartesianIndex{N}) where {N}
     r = _mk_cartesian_index(-one(eltype(d)), N)
     return CartesianIndex(Tuple(d) .* Tuple(r))
 end
-Base.rot180(d::CartesianIndex{2}) = opposite_direction(d)
+
+"""
+```julia
+rot180(d::CartesianIndex{N}) -> CartesianIndex{N}
+```
+
+Rotate the offset 180°.  Works for any offset/vector, not just directions.
+
+See also: [`opposite_direction`](@ref), [`direction`](@ref), [`rotl90`](@ref), and [`rotr90`](@ref).
+"""
+Base.rot180(d::CartesianIndex{N}) where {N} = -d
 
 """
 ```julia
 rotl90(d::CartesianIndex{2}) -> CartesianIndex{N}
 ```
 
-Rotate the 2D direction left 90°.
+Rotate the 2D offset left 90°.  Works for any offset/vector, not just directions.
 
 See also: [`rot180`](@ref), and [`rotr90`](@ref).
 """
 function Base.rotl90(d::CartesianIndex{2})
-    is_direction(d) || error("$d is not a direction vector")
     return CartesianIndex(reverse(Tuple(d)) .* (-1, 1))
 end
 
@@ -136,12 +144,11 @@ end
 rotr90(d::CartesianIndex{2}) -> CartesianIndex{N}
 ```
 
-Rotate the 2D direction right 90°.
+Rotate the 2D offset right 90°.  Works for any offset/vector, not just directions.
 
 See also: [`rot180`](@ref), and [`rotl90`](@ref).
 """
 function Base.rotr90(d::CartesianIndex{2})
-    is_direction(d) || error("$d is not a direction vector")
     return CartesianIndex(reverse(Tuple(d)) .* (1, -1))
 end
 

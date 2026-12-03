@@ -89,6 +89,14 @@ using Test
             @test rotr90(INDEX_ABOVE) == INDEX_RIGHT
             @test rotl90(INDEX_BELOW) == INDEX_RIGHT
             @test rotr90(INDEX_BELOW) == INDEX_LEFT
+
+            @testset "AdventOfCode.jl/Multidimensional/Directions/RotatingOffsets" begin
+                d = CartesianIndex(3, -4)
+                @test rotr90(d) == CartesianIndex(-4, -3)
+                @test rotl90(d) == CartesianIndex(4, 3)
+                @test rotl90(rotr90(d)) == d
+                @test rotr90(rotr90(d)) == rot180(d)
+            end
         end
 
         @testset "AdventOfCode.jl/Multidimensional/Adjacencies" begin
