@@ -28,15 +28,54 @@ using Test
             @test tryindex(M3, CartesianIndex(1, 2)) == 69
             @test isnothing(tryindex(M3, CartesianIndex(4, 4)))
 
-            # TODO: get `collect` and array comprehension working with `CartesianIndicesRowWise`
-            I1 = []
-            for i in CartesianIndicesRowWise(M1)
-                push!(I1, i)
+
+        end
+
+        @testset "AdventOfCode.jl/Multidimensional/Indices" begin
+            M1 = Array{Int}(undef, 3, 3)
+
+            @testset "AdventOfCode.jl/Multidimensional/Indices/CartesianIndicesRowWise" begin
+                # TODO: get `collect` and array comprehension working with `CartesianIndicesRowWise`
+                I1 = []
+                for i in CartesianIndicesRowWise(M1)
+                    push!(I1, i)
+                end
+
+                I2 = collect(Base.Iterators.flatten((CartesianIndex(row_i, col_i) for
+                                                     col_i in 1:length(row)) for
+                                                    (row_i, row) in enumerate(eachrow(M1))),)
+                @test I1 == I2
             end
-            I2 = collect(Base.Iterators.flatten((CartesianIndex(row_i, col_i) for
-                                                 col_i in 1:length(row)) for
-                                                (row_i, row) in enumerate(eachrow(M1))),)
-            @test I1 == I2
+
+            @testset "AdventOfCode.jl/Multidimensional/Indices/Boundaries" begin
+                # Two-dimensional boundaries
+                A = zeros(3, 4)
+                @test boundary_indices(A, INDEX_ABOVE) == CartesianIndices((1:1, 1:4))
+                @test boundary_indices(A, INDEX_BELOW) == CartesianIndices((3:3, 1:4))
+                @test boundary_indices(A, INDEX_LEFT)  == CartesianIndices((1:3, 1:1))
+                @test boundary_indices(A, INDEX_RIGHT) == CartesianIndices((1:3, 4:4))
+
+                # One-dimensional boundaries
+                A = zeros(5)
+                @test boundary_indices(A, CartesianIndex(-1)) == CartesianIndices((1:1,))
+                @test boundary_indices(A, CartesianIndex( 1)) == CartesianIndices((5:5,))
+
+                # Three-dimensional boundaries
+                A = zeros(3, 4, 5)
+                @test boundary_indices(A, CartesianIndex(-1, 0, 0)) == CartesianIndices((1:1, 1:4, 1:5))
+                @test boundary_indices(A, CartesianIndex(0, 1, 0)) == CartesianIndices((1:3, 4:4, 1:5))
+                @test boundary_indices(A, CartesianIndex(0, 0, 1)) == CartesianIndices((1:3, 1:4, 5:5))
+
+                # Singleton dimension
+                A = zeros(1, 4)
+                @test boundary_indices(A, INDEX_ABOVE) == CartesianIndices(A)
+                @test boundary_indices(A, INDEX_BELOW) == CartesianIndices(A)
+
+                # Invalid directions
+                @test_throws ArgumentError boundary_indices(A, CartesianIndex(0, 0))
+                @test_throws ArgumentError boundary_indices(A, CartesianIndex(1, 1))
+                @test_throws ArgumentError boundary_indices(A, CartesianIndex(2, 0))
+            end
         end
 
         @testset "AdventOfCode.jl/Multidimensional/Directions" begin

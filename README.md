@@ -33,6 +33,7 @@ Modules I have written that are nested within the `AdventOfCode` module to help 
 #### Indices
 
   - `CartesianIndicesRowWise(::AbstractArray)`: iterate row-wise over the cartesian indices of the array.
+  - `boundary_indices(A::AbstractArray, d::Direction{N})`: return the `CartesianIndices` along the boundary of the array `A` in cardinal direction `d`.
 
 #### Directions
 

@@ -1,4 +1,5 @@
 export CartesianIndicesRowWise
+export boundary_indices
 
 # https://github.com/JuliaLang/julia/blob/84cfe04e/base/multidimensional.jl#L267-L465
 # NOTE: use CartesianIndices or eachindex when you can, as RowWise will be slower.  Should only use for convenience
@@ -80,4 +81,26 @@ function __inc(
     col != ncols && return true, (Base.front(state)..., I)
     valid, I = __inc(Base.front(state), Base.front(indices))
     return valid, (I..., first(cols))
+end
+
+# Required function from AoC 2026 day 12
+#
+# Return the CartesianIndices along the boundary of an array in cardinal direction d,
+# retaining the dimensionality of the original array.
+#
+# For example, given a matrix (dimension 2), and d INDEX_LEFT, would return the indices
+# along the left-most wall, or boundary, of the matrix.
+function boundary_indices(A::AbstractArray{T, N}, d::Direction{N}) where {T, N}
+    Multidimensional._is_cardinal(d) ||
+        throw(ArgumentError("$d is not a cardinal direction"))
+
+    # Determine which dimension is constrained by the direction
+    k = findfirst(!iszero, Tuple(d))
+
+    # A negative direction selects the first index; a positive one selects the last
+    edge = isnegative(d[k]) ? first(axes(A, k)) : last(axes(A, k))
+
+    return CartesianIndices(
+        ntuple(j -> j == k ? (edge:edge) : axes(A, j), Val(N))
+    )
 end
