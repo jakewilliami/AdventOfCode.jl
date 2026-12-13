@@ -71,6 +71,10 @@ using Test
                 @test boundary_indices(A, INDEX_ABOVE) == CartesianIndices(A)
                 @test boundary_indices(A, INDEX_BELOW) == CartesianIndices(A)
 
+                # Empty arrays have no boundary indices
+                A = zeros(0, 4)
+                @test all(isempty(boundary_indices(A, d)) for d in cardinal_directions(2))
+
                 # Invalid directions
                 @test_throws ArgumentError boundary_indices(A, CartesianIndex(0, 0))
                 @test_throws ArgumentError boundary_indices(A, CartesianIndex(1, 1))

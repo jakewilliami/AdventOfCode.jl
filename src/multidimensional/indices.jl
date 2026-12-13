@@ -94,6 +94,9 @@ function boundary_indices(A::AbstractArray{T, N}, d::Direction{N}) where {T, N}
     Multidimensional._is_cardinal(d) ||
         throw(ArgumentError("$d is not a cardinal direction"))
 
+    # Edge case: empty arrays have no boundary indices
+    isempty(A) && return CartesianIndices(A)
+
     # Determine which dimension is constrained by the direction
     k = findfirst(!iszero, Tuple(d))
 
