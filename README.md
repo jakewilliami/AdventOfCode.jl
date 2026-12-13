@@ -9,9 +9,10 @@ To add this to a day's solution, create a project and add the module [as describ
 ## Library Documentation
 
 Modules I have written that are nested within the `AdventOfCode` module to help with various common logic:
-  - Types: useful types.
+  - Types: useful general types.
   - Parsing: helpful parser methods for AoC input.
   - Multidimensional: provides various multidimensional helper functions for working with indices and offsets.
+  - Ranges: useful methods for handling ranges.
 
 ### Types
 
@@ -72,6 +73,10 @@ Modules I have written that are nested within the `AdventOfCode` module to help 
   - Adjacent elements with indices:
     - `cardinal_adjacencies_with_indices(M::AbstractArray{T}, i::CartesianIndex{N}) -> Vector{Tuple{CartesianIndex{N}, T}}`: the cardinally adjacent elements and indices to the specified index within the array (can also use `orthogonal_adjacencies_with_indices`).
     - `cartesian_adjacencies_with_indices(M::AbstractArray{T}, i::CartesianIndex{N}) -> Vector{Tuple{CartesianIndices{N}, T}}`: the adjacent elements and indices (including diaginally) to the specified index within the array.
+
+### Ranges
+
+  - `consolidate_ranges!(::Vector{UnitRange}; adjacent::Bool=true)`: reduce/compress overlapping or adjacent ranges (we also offer a non-modifying version).
 
 ## Other
 

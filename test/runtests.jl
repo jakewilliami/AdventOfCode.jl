@@ -235,4 +235,44 @@ using Test
         @test readlines_into_int_matrix(p) == A
         rm(p)
     end
+
+    @testset "AdventOfCode.jl/Ranges" begin
+        using AdventOfCode.Ranges
+
+        @testset "AdventOfCode.jl/Ranges/Consolidation" begin
+            # Empty inputs and ranges
+            @test isempty(consolidate_ranges(UnitRange{Int}[]))
+            @test isempty(consolidate_ranges([2:1, 5:4]))
+            @test consolidate_ranges([1:5]) == [1:5]
+
+            # Unsorted, overlapping, adjacent, nested, duplicate, and empty ranges
+            Rs = [3:8, -5:-1, 12:15, 0:3, 4:6, 3:8, 9:8]
+            S = consolidate_ranges(Rs)
+            @test S == [-5:8, 12:15]
+
+            # Consolidation without merging adjacent ranges
+            @test consolidate_ranges(Rs; adjacent = false) == [-5:-1, 0:8, 12:15]
+
+            # Generic integer types
+            Rs32 = [Int32(1):Int32(5), Int32(4):Int32(8)]
+            @test consolidate_ranges(Rs32) isa Vector{UnitRange{Int32}}
+            @test consolidate_ranges(Rs32) == [Int32(1):Int32(8)]
+
+            # Integer overflow
+            m, M = typemin(Int), typemax(Int)
+            @test consolidate_ranges([m:m, (m+1):(m+2), (M-2):M, M:M]) ==
+                [m:(m+2), (M-2):M]
+
+            # Consolidation is idempotent and preserves the set of integers
+            @test consolidate_ranges(S) == S
+            @test Set(Iterators.flatten(Rs)) == Set(Iterators.flatten(S))
+
+            # Mutation semantics
+            T = copy(Rs)
+            @test consolidate_ranges(Rs) == S
+            @test Rs == T
+            @test consolidate_ranges!(Rs) === Rs
+            @test Rs == S
+        end
+    end
 end
