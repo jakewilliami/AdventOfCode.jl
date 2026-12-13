@@ -2,6 +2,59 @@ using AdventOfCode
 using Test
 
 @testset "AdventOfCode.jl" begin
+    @testset "AdventOfCode.jl/Types" begin
+        using AdventOfCode.Types
+
+        @testset "AdventOfCode.jl/Types/UnorderedPair" begin
+            # Construction
+            p = UnorderedPair(1, 2)
+            @test p isa UnorderedPair{Int}
+            @test p.a == 1
+            @test p.b == 2
+
+            # Equality is independent of order
+            @test p == UnorderedPair(2, 1)
+            @test p != UnorderedPair(1, 3)
+            @test isequal(p, UnorderedPair(2, 1))
+
+            # Repeated elements are permitted
+            @test UnorderedPair(1, 1) == UnorderedPair(1, 1)
+            @test UnorderedPair(1, 1) != p
+
+            # Hashing is independent of order
+            @test hash(p) == hash(UnorderedPair(2, 1))
+            @test hash(p, UInt(42)) == hash(UnorderedPair(2, 1), UInt(42))
+
+            # Dictionary keys
+            D = Dict(p => 42)
+            @test D[UnorderedPair(2, 1)] == 42
+            D[UnorderedPair(2, 1)] = 69
+            @test length(D) == 1
+            @test D[p] == 69
+
+            # Set membership
+            S = Set([UnorderedPair(1, 2), UnorderedPair(2, 1)])
+            @test length(S) == 1
+            @test p ∈ S
+
+            # Generic element types
+            @test UnorderedPair("a", "b") == UnorderedPair("b", "a")
+
+            # Special equality semantics
+            @test isequal(UnorderedPair(NaN, 1.0), UnorderedPair(1.0, NaN))
+            @test !isequal(UnorderedPair(-0.0, 1.0), UnorderedPair(0.0, 1.0))
+            @test isequal(UnorderedPair(missing, 1), UnorderedPair(1, missing))
+
+            # Iteration
+            @test length(p) == 2
+            @test eltype(p) == Int
+            @test collect(p) == [1, 2]
+            @test collect(UnorderedPair(1, 1)) == [1, 1]
+            a, b = p
+            @test (a, b) == (1, 2)
+        end
+    end
+
     @testset "AdventOfCode.jl/Multidimensional" begin
         using AdventOfCode.Multidimensional
         import AdventOfCode.Multidimensional: _is_cardinal, _direction_in_dims

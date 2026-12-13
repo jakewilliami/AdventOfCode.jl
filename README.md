@@ -9,8 +9,13 @@ To add this to a day's solution, create a project and add the module [as describ
 ## Library Documentation
 
 Modules I have written that are nested within the `AdventOfCode` module to help with various common logic:
+  - Types: useful types.
   - Parsing: helpful parser methods for AoC input.
   - Multidimensional: provides various multidimensional helper functions for working with indices and offsets.
+
+### Types
+
+  - `UnorderedPair`: a pair of elements whose order does not matter.  Effectively a `Set` of size 2.
 
 ### Parsing
 
