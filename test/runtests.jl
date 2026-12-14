@@ -239,6 +239,26 @@ using Test
     @testset "AdventOfCode.jl/Ranges" begin
         using AdventOfCode.Ranges
 
+        @testset "AdventOfCode.jl/Ranges/RangeSet" begin
+            Rs = [7:10, 1:5, 3:6, 15:17, 2:1]
+            S = RangeSet(Rs)
+
+            # Construction and equality
+            @test S.ranges == [1:10, 15:17]
+            @test S == RangeSet([1:10, 15:17])
+            @test isempty(RangeSet())
+
+            # Collection interface
+            @test length(S) == 13
+            @test 5 ∈ S && 12 ∉ S
+            @test collect(S) == vcat(1:10, 15:17)
+
+            # Construction does not modify or alias the input
+            @test Rs == [7:10, 1:5, 3:6, 15:17, 2:1]
+            empty!(Rs)
+            @test length(S) == 13
+        end
+
         @testset "AdventOfCode.jl/Ranges/Consolidation" begin
             # Empty inputs and ranges
             @test isempty(consolidate_ranges(UnitRange{Int}[]))

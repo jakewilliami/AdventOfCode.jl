@@ -76,7 +76,8 @@ Modules I have written that are nested within the `AdventOfCode` module to help 
 
 ### Ranges
 
-  - `consolidate_ranges!(::Vector{UnitRange}; adjacent::Bool=true)`: reduce/compress overlapping or adjacent ranges (we also offer a non-modifying version).
+  - `RangeSet{T}`: data type which represents a sorted, nonempty, mutually disjoint, and nonadjacent set of ranges, upon which operations can be made.
+  - `consolidate_ranges!(::Vector{UnitRange}; adjacent::Bool=true) -> ::Vector{UnitRange}`: reduce/compress overlapping or adjacent ranges (we also offer a non-modifying version).
 
 ## Other
 
