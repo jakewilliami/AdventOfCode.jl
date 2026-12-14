@@ -1,9 +1,13 @@
 name = "AdventOfCode"
 uuid = "12c762d1-ec83-4627-b0f9-c32bfcd79ad0"
-authors = ["Jake Ireland <jakewilliami@icloud.com> and contributors"]
 version = "0.6.3"
+authors = ["Jake Ireland <jakewilliami@icloud.com> and contributors"]
+
+[deps]
+DataStructures = "864edb3b-99cc-5e75-8d2d-829cb0a9cfe8"
 
 [compat]
+DataStructures = "0.19.7"
 julia = "1"
 
 [extras]
