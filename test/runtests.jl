@@ -285,26 +285,55 @@ using Test
             @test isempty(setdiff(A, A))
         end
 
-        @testset "AdventOfCode.jl/Ranges/RangeSet/Mutation" begin
-            S = RangeSet([1:3, 7:10])
+        @testset "AdventOfCode.jl/Ranges/RangeSet" begin
+            @testset "AdventOfCode.jl/Ranges/RangeSet/Mutation" begin
+                S = RangeSet([1:3, 7:10])
 
-            # Insert individual integers, including duplicates
-            @test push!(S, 4) === S
-            @test push!(S, 4) == RangeSet([1:4, 7:10])
+                # Insert individual integers, including duplicates
+                @test push!(S, 4) === S
+                @test push!(S, 4) == RangeSet([1:4, 7:10])
 
-            # Insert ranges and range sets
-            @test union!(S, 5:6) == RangeSet(1:10)
-            @test union!(S, RangeSet([8:12, 15:20])) ==
-                RangeSet([1:12, 15:20])
+                # Insert ranges and range sets
+                @test union!(S, 5:6) == RangeSet(1:10)
+                @test union!(S, RangeSet([8:12, 15:20])) ==
+                    RangeSet([1:12, 15:20])
 
-            # Union with itself
-            @test union!(S, S) == RangeSet([1:12, 15:20])
+                # Union with itself
+                @test union!(S, S) == RangeSet([1:12, 15:20])
 
-            # Independent copies and emptying
-            T = copy(S)
-            @test empty!(T) === T
-            @test isempty(T)
-            @test S == RangeSet([1:12, 15:20])
+                # Independent copies and emptying
+                T = copy(S)
+                @test empty!(T) === T
+                @test isempty(T)
+                @test S == RangeSet([1:12, 15:20])
+            end
+
+            @testset "AdventOfCode.jl/Ranges/RangeSet/Insertion" begin
+                S = RangeSet([1:3, 5:7, 10:12, 15:17, 20:23])
+
+                # Merge several existing ranges
+                @test union!(S, 8:14) === S
+                @test S == RangeSet([1:3, 5:17, 20:23])
+
+                # Insert before, between, and after existing ranges
+                union!(S, -3:-1)
+                union!(S, 19:19)
+                union!(S, 30:35)
+                @test S == RangeSet([-3:-1, 1:3, 5:17, 19:23, 30:35])
+
+                # Contained and empty ranges
+                T = copy(S)
+                union!(S, 6:10)
+                union!(S, 2:1)
+                @test S == T
+
+                # Integer overflow
+                m, M = typemin(Int), typemax(Int)
+                S = RangeSet([(m+1):(m+2), (M-2):(M-1)])
+                union!(S, m:m)
+                union!(S, M:M)
+                @test S == RangeSet([m:(m+2), (M-2):M])
+            end
         end
 
         @testset "AdventOfCode.jl/Ranges/Consolidation" begin

@@ -18,9 +18,66 @@ function Base.union!(A::RangeSet{T}, B::RangeSet{T}) where {T <: Integer}
     return A
 end
 
+# Insert a range into a consolidated range set, merging only the ranges that overlap or
+# are adjacent to it.
+#
+# This is a specialised/efficient implementation of a much simpler version:
+#   github.com/jakewilliami/AdventOfCode.jl/blob/a13bc36d/src/ranges/operations.jl#L21-L25
 function Base.union!(S::RangeSet{T}, r::UnitRange{T}) where {T <: Integer}
-    push!(S.ranges, r)
-    consolidate_ranges!(S.ranges)
+    isempty(r) && return S
+
+    Rs = S.ranges
+    lo, hi = first(r), last(r)
+
+    # Handle an initially empty set
+    if isempty(Rs)
+        push!(Rs, r)
+        return S
+    end
+
+    # Fast path for ranges inserted in ascending order
+    q = last(Rs)
+
+    if lo >= first(q)
+        if lo > last(q) && lo - one(T) != last(q)
+            push!(Rs, r)
+        else
+            Rs[end] = first(q):max(last(q), hi)
+        end
+
+        return S
+    end
+
+    # Find where the new range belongs in the sorted vector
+    i = searchsortedfirst(Rs, r; by = first)
+
+    # The preceding range may also overlap or be adjacent
+    if i > 1 && last(Rs[i - 1]) >= lo - one(T)
+        i -= 1
+    end
+
+    # Merge all subsequent overlapping or adjacent ranges
+    j = i
+    while j <= length(Rs)
+        q = Rs[j]
+
+        # Stop once we encounter a range that cannot be merged
+        first(q) > hi && first(q) - one(T) != hi && break
+
+        lo = min(lo, first(q))
+        hi = max(hi, last(q))
+        j += 1
+    end
+
+    if i == j
+        # No existing ranges were merged; insert the new range
+        insert!(Rs, i, lo:hi)
+    else
+        # Replace the first merged range and remove the remaining ones
+        Rs[i] = lo:hi
+        j > i + 1 && deleteat!(Rs, (i + 1):(j - 1))
+    end
+
     return S
 end
 
