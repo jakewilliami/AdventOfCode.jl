@@ -81,6 +81,15 @@ function Base.union!(S::RangeSet{T}, r::UnitRange{T}) where {T <: Integer}
     return S
 end
 
+# Batch insertion
+function Base.union!(
+    S::RangeSet{T}, Rs::AbstractVector{UnitRange{T}}
+) where {T <: Integer}
+    append!(S.ranges, Rs)
+    consolidate_ranges!(S.ranges)
+    return S
+end
+
 Base.union(A::RangeSet{T}, B::RangeSet{T}) where {T <: Integer} =
     union!(copy(A), B)
 
