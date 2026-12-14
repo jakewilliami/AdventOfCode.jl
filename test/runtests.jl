@@ -259,6 +259,22 @@ using Test
             @test length(S) == 13
         end
 
+        @testset "AdventOfCode.jl/Ranges/Operations" begin
+            @testset "AdventOfCode.jl/Ranges/Subtraction" begin
+                # Containment, partial overlap, and disjoint ranges
+                @test subtract_range(1:10, 4:6) == RangeSet([1:3, 7:10])
+                @test subtract_range(1:10, 8:15) == RangeSet([1:7])
+                @test subtract_range(1:10, -5:3) == RangeSet([4:10])
+                @test subtract_range(1:10, 11:15) == RangeSet([1:10])
+                @test isempty(subtract_range(1:10, 0:15))
+
+                # Empty ranges
+                @test isempty(subtract_range(2:1, 1:10))
+                @test subtract_range(1:10, 2:1) == RangeSet([1:10])
+                @test isempty(subtract_range(2:1, 5:4))
+            end
+        end
+
         @testset "AdventOfCode.jl/Ranges/Consolidation" begin
             # Empty inputs and ranges
             @test isempty(consolidate_ranges(UnitRange{Int}[]))
