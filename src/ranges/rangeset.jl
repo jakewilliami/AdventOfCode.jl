@@ -1,4 +1,4 @@
-export RangeSet
+export RangeSet, eachrange
 
 # A set of integers represented by sorted, nonempty, mutually disjoint, and nonadjacent
 # ranges
@@ -25,6 +25,11 @@ Base.iterate(S::RangeSet, state...) =
     iterate(Iterators.flatten(S.ranges), state...)
 
 Base.:(==)(A::RangeSet, B::RangeSet) = A.ranges == B.ranges
+
+
+### Custom Iteration ###
+
+eachrange(S::RangeSet) = S.ranges
 
 
 ### Mutation Behaviour ###
