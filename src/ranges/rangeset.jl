@@ -14,7 +14,7 @@ RangeSet{T}() where {T <: Integer} = RangeSet(UnitRange{T}[])
 RangeSet() = RangeSet{Int}()
 
 
-# Set-Like Behaviour
+### Set-Like Behaviour ###
 
 Base.isempty(S::RangeSet) = isempty(S.ranges)
 Base.length(S::RangeSet) = sum(length, S.ranges; init = 0)
@@ -27,7 +27,7 @@ Base.iterate(S::RangeSet, state...) =
 Base.:(==)(A::RangeSet, B::RangeSet) = A.ranges == B.ranges
 
 
-# Display
+### Display ###
 
 function Base.show(io::IO, S::RangeSet)
     print(io, "RangeSet(")

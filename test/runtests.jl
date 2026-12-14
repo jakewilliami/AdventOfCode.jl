@@ -260,19 +260,29 @@ using Test
         end
 
         @testset "AdventOfCode.jl/Ranges/Operations" begin
-            @testset "AdventOfCode.jl/Ranges/Subtraction" begin
-                # Containment, partial overlap, and disjoint ranges
-                @test subtract_range(1:10, 4:6) == RangeSet([1:3, 7:10])
-                @test subtract_range(1:10, 8:15) == RangeSet([1:7])
-                @test subtract_range(1:10, -5:3) == RangeSet([4:10])
-                @test subtract_range(1:10, 11:15) == RangeSet([1:10])
-                @test isempty(subtract_range(1:10, 0:15))
+            A = RangeSet([1:10, 20:30])
+            B = RangeSet([4:6, 8:23, 28:35])
 
-                # Empty ranges
-                @test isempty(subtract_range(2:1, 1:10))
-                @test subtract_range(1:10, 2:1) == RangeSet([1:10])
-                @test isempty(subtract_range(2:1, 5:4))
-            end
+            # Set operations
+            @test A ∪ B == RangeSet(1:35)
+            @test A ∩ B == RangeSet([4:6, 8:10, 20:23, 28:30])
+            @test setdiff(A, B) == RangeSet([1:3, 7:7, 24:27])
+            @test setdiff(B, A) == RangeSet([11:19, 31:35])
+
+            # Operations with ordinary ranges
+            r = 8:23
+            @test A ∪ r == r ∪ A == RangeSet(1:30)
+            @test A ∩ r == r ∩ A == RangeSet([8:10, 20:23])
+            @test setdiff(A, r) == RangeSet([1:7, 24:30])
+            @test setdiff(r, A) == RangeSet(11:19)
+
+            # Empty sets and complete subtraction
+            E = RangeSet()
+            @test A ∪ E == A
+            @test A ∩ E == E
+            @test setdiff(A, E) == A
+            @test setdiff(E, A) == E
+            @test isempty(setdiff(A, A))
         end
 
         @testset "AdventOfCode.jl/Ranges/Consolidation" begin
