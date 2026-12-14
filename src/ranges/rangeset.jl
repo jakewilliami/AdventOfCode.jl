@@ -27,6 +27,22 @@ Base.iterate(S::RangeSet, state...) =
 Base.:(==)(A::RangeSet, B::RangeSet) = A.ranges == B.ranges
 
 
+### Mutation Behaviour ###
+
+# Insert an integer as a singleton range
+function Base.push!(S::RangeSet{T}, x::Integer) where {T <: Integer}
+    n = convert(T, x)
+    return union!(S, n:n)
+end
+
+function Base.empty!(S::RangeSet)
+    empty!(S.ranges)
+    return S
+end
+
+Base.copy(S::RangeSet) = RangeSet(S.ranges)
+
+
 ### Display ###
 
 function Base.show(io::IO, S::RangeSet)

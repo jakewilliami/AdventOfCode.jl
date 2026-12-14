@@ -76,7 +76,7 @@ Modules I have written that are nested within the `AdventOfCode` module to help 
 
 ### Ranges
 
-  - `RangeSet{T}`: data type which represents a sorted, nonempty, mutually disjoint, and nonadjacent set of ranges, upon which operations can be made.  We define union, intersection, and set diff operations on this type.
+  - `RangeSet{T}`: data type which represents a sorted, nonempty, mutually disjoint, and nonadjacent set of ranges, upon which operations can be made.  We define `union`, `intersect`, and `setdiff` operations on this type.  Additionally, we define mutation operations `push!`, `union!`, and `empty!`.
   - `consolidate_ranges!(::Vector{UnitRange}; adjacent::Bool=true) -> ::Vector{UnitRange}`: reduce/compress overlapping or adjacent ranges (we also offer a non-modifying version).
   - `subtract_range(a::UnitRange, b::UnitRange) -> RangeSet`: return the set of ranges covered by `a` minus those in `b`.  See also `setdiff(::RangeSet, UnitRange)`.
 

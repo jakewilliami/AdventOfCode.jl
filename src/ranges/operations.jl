@@ -10,8 +10,22 @@ export subtract_range
 # to a UnitRange.
 
 
+function Base.union!(A::RangeSet{T}, B::RangeSet{T}) where {T <: Integer}
+    A === B && return A
+
+    append!(A.ranges, B.ranges)
+    consolidate_ranges!(A.ranges)
+    return A
+end
+
+function Base.union!(S::RangeSet{T}, r::UnitRange{T}) where {T <: Integer}
+    push!(S.ranges, r)
+    consolidate_ranges!(S.ranges)
+    return S
+end
+
 Base.union(A::RangeSet{T}, B::RangeSet{T}) where {T <: Integer} =
-    RangeSet(vcat(A.ranges, B.ranges))
+    union!(copy(A), B)
 
 function Base.intersect(A::RangeSet{T}, B::RangeSet{T}) where {T <: Integer}
     Rs = UnitRange{T}[]
