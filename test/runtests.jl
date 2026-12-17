@@ -372,4 +372,29 @@ using Test
             @test Rs == S
         end
     end
+
+    @testset "AdventOfCode.jl/Geometry" begin
+        using AdventOfCode.Geometry
+
+        @testset "AdventOfCode.jl/Geometry/Points" begin
+            a, b = CartesianIndex(1, 2), CartesianIndex(4, -2)
+
+            @test manhattan_distance(a, b) == manhattan_distance(b, a) == 7
+            @test euclidean_distance(a, b) == euclidean_distance(b, a) == 5
+            @test iszero(manhattan_distance(a, a))
+            @test iszero(euclidean_distance(a, a))
+
+            # Higher dimensions
+            a, b = CartesianIndex(0, 0, 0), CartesianIndex(1, 2, 2)
+
+            @test manhattan_distance(a, b) == 5
+            @test euclidean_distance(a, b) == 3
+
+            # One dimension
+            a, b = Point(-3), Point(5)
+
+            @test manhattan_distance(a, b) == 8
+            @test euclidean_distance(a, b) == 8.0
+        end
+    end
 end

@@ -13,6 +13,7 @@ Modules I have written that are nested within the `AdventOfCode` module to help 
   - Parsing: helpful parser methods for AoC input.
   - Multidimensional: provides various multidimensional helper functions for working with indices and offsets.
   - Ranges: useful methods for handling ranges.
+  - Geometry: useful methods on geometric objects such as lines and shapes.
 
 ### Types
 
@@ -79,6 +80,11 @@ Modules I have written that are nested within the `AdventOfCode` module to help 
   - `RangeSet{T}`: data type which represents a sorted, nonempty, mutually disjoint, and nonadjacent set of ranges, upon which operations can be made.  We define `union`, `intersect`, and `setdiff` operations on this type.  Additionally, we define mutation operations `push!`, `union!`, and `empty!`.
   - `consolidate_ranges!(::Vector{UnitRange}; adjacent::Bool=true) -> ::Vector{UnitRange}`: reduce/compress overlapping or adjacent ranges (we also offer a non-modifying version).
   - `subtract_range(a::UnitRange, b::UnitRange) -> RangeSet`: return the set of ranges covered by `a` minus those in `b`.  See also `setdiff(::RangeSet, UnitRange)`.
+
+### Geometry
+
+  - `Point{N}`: convenient type alias for `CartesianIndex{N}`.
+  - `{manhattan, euclidean}_distance(a::Point{N}, b::Point{N})`: distances between coordinates/points in ℝᴺ.  Manhattan distance is always integral, whereas Euclidean distance (the distance "as the crow flies"; i.e., the hypotenuse) is a float.
 
 ## Other
 
