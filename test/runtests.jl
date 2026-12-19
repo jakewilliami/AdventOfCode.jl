@@ -397,6 +397,14 @@ using Test
             @test euclidean_distance(a, b) == 8.0
         end
 
+        @testset "AdventOfCode.jl/Geometry/LatticeDecomposition" begin
+            @test lattice_decomposition(Point(12, -8)) ==
+                (n = 4, step = Point(3, -2))
+
+            @test lattice_decomposition(Point(0, 0)) ==
+                (n = 0, step = Point(0, 0))
+        end
+
         @testset "AdventOfCode.jl/Geometry/LatticeSteps" begin
             @test lattice_step(Point(12, -8)) == Point(3, -2)
             @test lattice_step(Point(0, 8)) == Point(0, 1)
@@ -479,6 +487,30 @@ using Test
                 @test b ∉ LineSegment(a, a)
 
                 @test Point(1, 2, 3) ∈ LineSegment(Point(0, 0, 0), Point(2, 4, 6))
+            end
+
+            @testset "AdventOfCode.jl/Geometry/Lines/PointsOnLines" begin
+                a, b = Point(1, 1), Point(5, 7)
+
+                @test points_on_line(LineSegment(a, b)) ==
+                    [a, Point(3, 4), b]
+
+                @test points_on_line(LineSegment(a, a)) == [a]
+
+                bounds = CartesianIndices((1:7, 1:5))
+                L = Line(Point(3, 3), Point(5, 4))
+
+                @test points_on_line(L, bounds) ==
+                    [Point(1, 2), Point(3, 3), Point(5, 4), Point(7, 5)]
+
+                @test isempty(points_on_line(Line(Point(8, 1), Point(8, 2)), bounds))
+
+                # Negative displacement and bounds outside the positive orthant.
+                bounds = CartesianIndices((-3:3, -2:2))
+                L = Line(Point(5, -2), Point(3, -1))
+
+                @test points_on_line(L, bounds) ==
+                    [Point(3, -1), Point(1, 0), Point(-1, 1), Point(-3, 2)]
             end
         end
     end

@@ -1,6 +1,6 @@
 export Point
 export manhattan_distance, euclidean_distance
-export lattice_step
+export lattice_decomposition, lattice_step
 export midpoint, lattice_midpoint
 export cross2d, orientation, iscollinear
 
@@ -14,14 +14,21 @@ manhattan_distance(a::CartesianIndex{N}, b::CartesianIndex{N}) where {N} =
 euclidean_distance(a::CartesianIndex{N}, b::CartesianIndex{N}) where {N} =
     hypot(Tuple(a - b)...)
 
+# Decompose a displacement into a primitive integer step and its multiplier, such that δ = nd
+# Returns a named tuple
+function lattice_decomposition(δ::CartesianIndex{N}) where {N}
+    n = gcd(Tuple(δ)...)
+    d = iszero(n) ? δ : CartesianIndex(Tuple(δ) .÷ n)
+
+    return (n=n, step=d)
+end
+
+lattice_decomposition(a::Point{N}, b::Point{N}) where {N} =
+    lattice_decomposition(b - a)
+
 # Find the smallest integer step along the given displacement, preserving its direction.
 # This is kind of like finding the gradient.
-function lattice_step(δ::CartesianIndex{N}) where {N}
-    n = gcd(Tuple(δ)...)
-    iszero(n) && return δ
-
-    return CartesianIndex(map(x -> x ÷ n, Tuple(δ)))
-end
+lattice_step(δ::CartesianIndex) = lattice_decomposition(δ).step
 
 # You can find the smallest step from a towards b preserving gradient, such that the
 # displacement between these points is an integer multiple if this step/offeset
