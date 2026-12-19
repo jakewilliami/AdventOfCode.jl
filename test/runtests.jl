@@ -512,6 +512,31 @@ using Test
                 @test points_on_line(L, bounds) ==
                     [Point(3, -1), Point(1, 0), Point(-1, 1), Point(-3, 2)]
             end
+
+            @testset "AdventOfCode.jl/Geometry/Lines/Intersection" begin
+                S = LineSegment(Point(0, 0), Point(4, 4))
+
+                # Proper intersection, shared endpoint and collinear overlap
+                @test intersects(S, LineSegment(Point(0, 4), Point(4, 0)))
+                @test intersects(S, LineSegment(Point(4, 4), Point(5, 2)))
+                @test intersects(S, LineSegment(Point(6, 6), Point(2, 2)))
+
+                # Disjoint segments and degenerate segments
+                @test !intersects(S, LineSegment(Point(5, 5), Point(6, 6)))
+                @test intersects(S, LineSegment(Point(2, 2), Point(2, 2)))
+                @test !intersects(S, LineSegment(Point(2, 3), Point(2, 3)))
+
+                # Infinite lines
+                L = Line(S)
+                @test intersects(L, Line(Point(0, 4), Point(4, 0)))
+                @test intersects(L, Line(Point(5, 5), Point(6, 6)))
+                @test !intersects(L, Line(Point(0, 1), Point(4, 5)))
+
+                # Mixed representations
+                T = LineSegment(Point(5, 5), Point(6, 5))
+                @test intersects(L, T) && intersects(T, L)
+                @test !intersects(S, T)
+            end
         end
     end
 end
