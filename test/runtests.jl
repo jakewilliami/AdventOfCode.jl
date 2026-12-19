@@ -408,5 +408,18 @@ using Test
             a, b = Point(1, 2), Point(7, 6)
             @test lattice_step(a, b) == -lattice_step(b, a) == Point(3, 2)
         end
+
+        @testset "AdventOfCode.jl/Geometry/Midpoints" begin
+            a, b = Point(1, 2), Point(5, 8)
+
+            @test midpoint(a, b) == midpoint(b, a) == (3//1, 5//1)
+            @test lattice_midpoint(a, b) == Point(3, 5)
+            @test lattice_midpoint(a, a) == a
+
+            @test midpoint(Point(-1), Point(0)) == (-1//2,)
+            @test_throws InexactError lattice_midpoint(Point(-1), Point(0))
+
+            @test lattice_midpoint(Point(0, 0, 0), Point(2, 4, 6)) == Point(1, 2, 3)
+        end
     end
 end
