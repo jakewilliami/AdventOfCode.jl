@@ -421,5 +421,25 @@ using Test
 
             @test lattice_midpoint(Point(0, 0, 0), Point(2, 4, 6)) == Point(1, 2, 3)
         end
+
+        @testset "AdventOfCode.jl/Geometry/OrientationCollinearity" begin
+            a, b = Point(0, 0), Point(0, 2)
+
+            @test cross2d(Point(0, 2), Point(3, 0)) == 6
+
+            @test orientation(a, b, Point(2, 2)) == 1
+            @test orientation(a, b, Point(-2, 2)) == -1
+            @test orientation(a, b, Point(0, 4)) == 0
+
+            @test iscollinear(a, b, Point(0, -4))
+            @test !iscollinear(a, b, Point(1, 1))
+            @test iscollinear(a, a, b)
+
+            # Higher dimensions
+            a, b = Point(0, 0, 0), Point(1, 2, 3)
+
+            @test iscollinear(a, b, Point(-2, -4, -6))
+            @test !iscollinear(a, b, Point(2, 4, 7))
+        end
     end
 end

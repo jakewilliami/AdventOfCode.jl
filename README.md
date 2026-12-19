@@ -87,6 +87,7 @@ Modules I have written that are nested within the `AdventOfCode` module to help 
   - `{manhattan, euclidean}_distance(a::Point{N}, b::Point{N})`: distances between coordinates/points in ℝᴺ.  Manhattan distance is always integral, whereas Euclidean distance (the distance "as the crow flies"; i.e., the hypotenuse) is a float.
   - `lattice_step(δ::CartesianIndex{N})` and `lattice_step(a::Point{N}, b::Point{N})`: compute the smallest step given a direction vector that preserves the slope of the line.  This is kind of like the gradient.  Given two points, it computes the smallest step from `a` towards `b` that preserves the gradient.
   - `midpoint(a::Point{N}, b::Point{N})` and `lattice_midpoint(a::Point{N}, b::Point{N})`: get the exact midpoint between `a` and `b` as an `NTuple{N, Rational{Int}}`, or the lattice midpoint (if an integral solution exists) as a `Point{N}`.
+  - `orientation(a::Point{2}, b::Point{2}, c::Point{2})` and `iscollinear(a::Point{N}, b::Point{N}, c::Point{N})`: orientation and collinearity checks for three points in space.  `orientation` only currently implemented for ℝ², because in higher dimensions, clockwise or anticlockwise orientation repends on which side of the plane you're viewing them from.
 
 ## Other
 

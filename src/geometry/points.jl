@@ -2,6 +2,7 @@ export Point
 export manhattan_distance, euclidean_distance
 export lattice_step
 export midpoint, lattice_midpoint
+export cross2d, orientation, iscollinear
 
 const Point{N} = CartesianIndex{N} where {N}
 
@@ -37,3 +38,37 @@ midpoint(a::Point{N}, b::Point{N}) where {N} = Tuple(a + b) .// 2
 # throw an InexactError if any coordinate of the midpoint is not integral.
 lattice_midpoint(a::Point{N}, b::Point{N}) where {N} =
     Point(Int.(midpoint(a, b)))
+
+# Compute the scalar cross product of two 2D vectors in (y, x) order
+function cross2d(a::CartesianIndex{2}, b::CartesianIndex{2})
+    ay, ax = Tuple(a)
+    by, bx = Tuple(b)
+
+    return ax*by - ay*bx
+end
+
+# Determine the orientation of three ordered points in grid coordinates:
+#    1: clockwise
+#   -1: anticlockwise
+#    0: collinear
+#
+# Adapted from:
+#   - http://www.dcs.gla.ac.uk/~pat/52233/slides/Geometry1x1.pdf
+#   - github.com/jakewilliami/advent-of-code/blob/ad0740ed/2021/day05/day05.rs#L222-L239
+#   - github.com/jakewilliami/advent-of-code/blob/10835301/2026/day07/day07.jl#L162-L182
+orientation(a::Point{2}, b::Point{2}, c::Point{2}) =
+    sign(cross2d(b - a, c - a))
+
+# Specialised collinearity check for 2 dimensions
+iscollinear(a::Point{2}, b::Point{2}, c::Point{2}) =
+    iszero(orientation(a, b, c))
+
+# Three points are collinear if their displacements from a share the same primitive
+# directoin, possibly pointing in opposite directions.
+function iscollinear(a::Point{N}, b::Point{N}, c::Point{N}) where {N}
+    (a == b || a == c) && return true
+
+    d₁, d₂ = lattice_step(a, b), lattice_step(a, c)
+
+    return d₁ == d₂ || d₁ == rot180(d₂)
+end
