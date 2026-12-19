@@ -458,6 +458,28 @@ using Test
             @test S.a == S.b
 
             @test Line(Point(0, 0, 0), Point(2, 4, 6)).step == Point(1, 2, 3)
+
+            @testset "AdventOfCode.jl/Geometry/Lines/PointMembership" begin
+                a, b = Point(0, 0), Point(6, 4)
+
+                L = Line(a, b)
+                S = LineSegment(a, b)
+
+                @test Point(3, 2) ∈ L
+                @test Point(9, 6) ∈ L
+                @test Point(3, 3) ∉ L
+
+                @test a ∈ S && b ∈ S
+                @test Point(3, 2) ∈ S
+                @test Point(9, 6) ∉ S
+                @test Point(3, 3) ∉ S
+                @test Point(3, 2) ∈ LineSegment(b, a)
+
+                @test a ∈ LineSegment(a, a)
+                @test b ∉ LineSegment(a, a)
+
+                @test Point(1, 2, 3) ∈ LineSegment(Point(0, 0, 0), Point(2, 4, 6))
+            end
         end
     end
 end
