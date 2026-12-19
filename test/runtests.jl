@@ -422,7 +422,7 @@ using Test
             @test lattice_midpoint(Point(0, 0, 0), Point(2, 4, 6)) == Point(1, 2, 3)
         end
 
-        @testset "AdventOfCode.jl/Geometry/OrientationCollinearity" begin
+        @testset "AdventOfCode.jl/Geometry/Orientation" begin
             a, b = Point(0, 0), Point(0, 2)
 
             @test cross2d(Point(0, 2), Point(3, 0)) == 6
@@ -440,6 +440,24 @@ using Test
 
             @test iscollinear(a, b, Point(-2, -4, -6))
             @test !iscollinear(a, b, Point(2, 4, 7))
+        end
+
+        @testset "AdventOfCode.jl/Geometry/Lines" begin
+            a, b = Point(1, 2), Point(7, 6)
+
+            L = Line(a, b)
+            @test L.a == a
+            @test L.step == Point(3, 2)
+            @test_throws ArgumentError Line(a, a)
+
+            S = LineSegment(a, b)
+            @test S.a == a && S.b == b
+            @test Line(S).step == L.step
+
+            S = LineSegment(a, a)
+            @test S.a == S.b
+
+            @test Line(Point(0, 0, 0), Point(2, 4, 6)).step == Point(1, 2, 3)
         end
     end
 end
