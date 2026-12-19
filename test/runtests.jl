@@ -396,5 +396,17 @@ using Test
             @test manhattan_distance(a, b) == 8
             @test euclidean_distance(a, b) == 8.0
         end
+
+        @testset "AdventOfCode.jl/Geometry/LatticeSteps" begin
+            @test lattice_step(Point(12, -8)) == Point(3, -2)
+            @test lattice_step(Point(0, 8)) == Point(0, 1)
+            @test lattice_step(Point(3, 2)) == Point(3, 2)
+            @test lattice_step(Point(0, 0)) == Point(0, 0)
+            @test lattice_step(Point(-8)) == Point(-1)
+            @test lattice_step(Point(6, -9, 12)) == Point(2, -3, 4)
+
+            a, b = Point(1, 2), Point(7, 6)
+            @test lattice_step(a, b) == -lattice_step(b, a) == Point(3, 2)
+        end
     end
 end
