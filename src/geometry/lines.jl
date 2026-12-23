@@ -195,8 +195,8 @@ function _shared_endpoints(L₁::LineSegment{2}, L₂::LineSegment{2})
     )
 end
 
-# Find the unique intersection point of two segments, if one exists.  Returns an
-# NTuple{2, Rational{Int}} or Nothing if no unique intersection exists.
+# Find the unique intersection point of two segments, if one exists.  Returns a
+# RationalPoint{N} or Nothing if no unique intersection exists
 function intersection_point(L₁::LineSegment{2}, L₂::LineSegment{2})
     intersects(L₁, L₂) || return nothing
 
@@ -227,10 +227,10 @@ intersection_point(S::LineSegment{2}, L::Line{2}) =
     intersection_point(L, S)
 
 # Return a singleton vector if the intersection has integral coordinates
-function _lattice_intersection(p::NTuple{N, Rational{Int}}) where {N}
-    all(isinteger, p) || return Point{N}[]
+function _lattice_intersection(p::RationalPoint{N}) where {N}
+    is_lattice_point(p) || return Point{N}[]
 
-    return [Point(Int.(p))]
+    return [lattice_point(p)]
 end
 
 # Find all lattice points shared by two line segments

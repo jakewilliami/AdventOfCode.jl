@@ -84,15 +84,18 @@ Modules I have written that are nested within the `AdventOfCode` module to help 
 ### Geometry
 
   - `Point{N}`: convenient type alias for `CartesianIndex{N}`.
+  - `RationalPoint{N}`: convenient type alias for `NTuple{N, Rational{Int}}` (which we have to use ).
+  - `lattice_point`: convert `RationalPoint{N}` to `Point{N}` if the point lies on the lattice.
+  - `is_lattice_point`: check whether the `RationalPoint{N}` lies on the lattice.
   - `Line{N}` and `LineSegment{N}`: types representing an infinite line or a segment on one, with constructors `{Line, LineSegment}(a::Point{N}, b::Point{N})`.  Both types support membership checks (i.e., is _p_ ∈ _L_, or does point _p_ exist on the line _L_).
   - `eachpoint(L::LineSegment)` (lazy) and `points_on_line(L::LineSegment)` (eager): get points on a line segment.  Both functions also support arguments to get points on an infinite line `L::Line` within bounds `bounds::CartesianIndices`.  For convenience, instead of `bounds`, you can pass an array to it and it will compute the points on a line that fall within the indices of that array.
-  - `intersects(L₁, L₂)`: determine whether two `Line`s or `LineSegment`s intersect.
-  - `intersection_point(L₁, L₂)`: determine the _unique_ intersection point of two `Line`s or `LineSegment`s.
-  - `points_of_intersection(L₁, L₂)`: determine all intersecting points of two `Line`s or `LineSegment`s.
+  - `intersects(L₁, L₂)`: determine whether two `Line`s or `LineSegment`s intersect, or `nothing` if none exist.
+  - `intersection_point(L₁, L₂)`: determine the _unique_ intersection point (a `RationalPoint{N}`) of two `Line`s or `LineSegment`s, or `nothing` if none exist.
+  - `points_of_intersection(L₁, L₂)`: determine all intersecting points (`RationalPoint{N}`s) of two `Line`s or `LineSegment`s.
   - `{manhattan, euclidean}_distance(a::Point{N}, b::Point{N})`: distances between coordinates/points in ℝᴺ.  Manhattan distance is always integral, whereas Euclidean distance (the distance "as the crow flies"; i.e., the hypotenuse) is a float.
   - `lattice_step(δ::CartesianIndex{N})` and `lattice_step(a::Point{N}, b::Point{N})`: compute the smallest step given a direction vector that preserves the slope of the line.  This is kind of like the gradient.  Given two points, it computes the smallest step from `a` towards `b` that preserves the gradient.
   - `lattice_decomposition(δ::CartesianIndex{N})` and `lattice_decomposition(a::Point{N}, b::Point{N})`: same as above, but instead of returning just the gradient _d_, also returns the multiple _n_ such that δ = _nd_.  A bit like prime factorisation.
-  - `midpoint(a::Point{N}, b::Point{N})` and `lattice_midpoint(a::Point{N}, b::Point{N})`: get the exact midpoint between `a` and `b` as an `NTuple{N, Rational{Int}}`, or the lattice midpoint (if an integral solution exists) as a `Point{N}`.
+  - `midpoint(a::Point{N}, b::Point{N})` and `lattice_midpoint(a::Point{N}, b::Point{N})`: get the exact midpoint between `a` and `b` as an `RationalPoint{N}`, or the lattice midpoint (if an integral solution exists) as a `Point{N}`.
   - `orientation(a::Point{2}, b::Point{2}, c::Point{2})` and `iscollinear(a::Point{N}, b::Point{N}, c::Point{N})`: orientation and collinearity checks for three points in space.  `orientation` only currently implemented for ℝ², because in higher dimensions, clockwise or anticlockwise orientation repends on which side of the plane you're viewing them from.
 
 ## Other

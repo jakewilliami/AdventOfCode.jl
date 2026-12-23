@@ -395,6 +395,10 @@ using Test
 
             @test manhattan_distance(a, b) == 8
             @test euclidean_distance(a, b) == 8.0
+
+            # RationalPoint -> Point conversion
+            @test lattice_point((2//1, -3//1)) == Point(2, -3)
+            @test_throws InexactError lattice_point((1//2, 3//1))
         end
 
         @testset "AdventOfCode.jl/Geometry/LatticeDecomposition" begin

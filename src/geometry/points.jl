@@ -1,10 +1,21 @@
-export Point
+export Point, RationalPoint
+export lattice_point, is_lattice_point
 export manhattan_distance, euclidean_distance
 export lattice_decomposition, lattice_step
 export midpoint, lattice_midpoint
 export cross2d, orientation, iscollinear
 
 const Point{N} = CartesianIndex{N} where {N}
+const RationalPoint{N} = NTuple{N, Rational{Int}} where {N}
+
+# Convert rational coordinates to a lattice point. Throws InexactError if any coordinate
+# is non-integral
+lattice_point(p::RationalPoint{N}) where {N} =
+    Point(Int.(p))
+
+# A point lies on the integer lattice if all its coordinates are integral
+is_lattice_point(p::RationalPoint) = all(isinteger, p)
+is_lattice_point(::Point) = true
 
 # Manhattan (L₁) distance between two points.
 manhattan_distance(a::CartesianIndex{N}, b::CartesianIndex{N}) where {N} =
@@ -39,7 +50,7 @@ lattice_step(δ::CartesianIndex) = lattice_decomposition(δ).step
 lattice_step(a::Point{N}, b::Point{N}) where {N} =
     lattice_step(b - a)
 
-# Compute the exact midpoint between two points.  Returns an NTuple{N, Rational{Int}}.
+# Compute the exact midpoint between two points.  Returns a RationalPoint{N}.
 #
 # See implementation:
 #   github.com/jakewilliami/advent-of-code/blob/1a624a67/2026/day07/day07.jl#L119
@@ -48,7 +59,7 @@ midpoint(a::Point{N}, b::Point{N}) where {N} = Tuple(a + b) .// 2
 # Compute the midpoint as a lattice point, requiring integral coordinates.  This will
 # throw an InexactError if any coordinate of the midpoint is not integral.
 lattice_midpoint(a::Point{N}, b::Point{N}) where {N} =
-    Point(Int.(midpoint(a, b)))
+    lattice_point(midpoint(a, b))
 
 # Compute the scalar cross product of two 2D vectors in (y, x) order
 function cross2d(a::CartesianIndex{2}, b::CartesianIndex{2})
