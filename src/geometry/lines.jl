@@ -1,6 +1,6 @@
 export Line, LineSegment
 export eachpoint, points_on_line
-export intersects, intersection_point
+export intersects, intersection_point, points_of_intersection
 
 
 ### Type Definitions ###
@@ -225,3 +225,37 @@ end
 
 intersection_point(S::LineSegment{2}, L::Line{2}) =
     intersection_point(L, S)
+
+# Return a singleton vector if the intersection has integral coordinates
+function _lattice_intersection(p::NTuple{N, Rational{Int}}) where {N}
+    all(isinteger, p) || return Point{N}[]
+
+    return [Point(Int.(p))]
+end
+
+# Find all lattice points shared by two line segments
+function points_of_intersection(L₁::LineSegment{2}, L₂::LineSegment{2})
+    p = intersection_point(L₁, L₂)
+
+    !isnothing(p) && return _lattice_intersection(p)
+
+    # Determine the endpoints of any overlapping portion
+    P = _shared_endpoints(L₁, L₂)
+    isempty(P) && return Point{2}[]
+
+    a, b = extrema(P)
+
+    return points_on_line(LineSegment(a, b))
+end
+
+function points_of_intersection(L::Line{2}, S::LineSegment{2})
+    p = intersection_point(L, S)
+
+    !isnothing(p) && return _lattice_intersection(p)
+
+    # If both endpoints belong to L, the entire segment belongs to L
+    return S.a ∈ L && S.b ∈ L ? points_on_line(S) : Point{2}[]
+end
+
+points_of_intersection(S::LineSegment{2}, L::Line{2}) =
+    points_of_intersection(L, S)

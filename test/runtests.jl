@@ -537,7 +537,7 @@ using Test
                 @test intersects(L, T) && intersects(T, L)
                 @test !intersects(S, T)
 
-                @testset "AdventOfCode.jl/Geometry/Lines/IntersectionPoints" begin
+                @testset "AdventOfCode.jl/Geometry/Lines/UniqueIntersect" begin
                     L₁ = Line(Point(0, 0), Point(1, 1))
                     L₂ = Line(Point(0, 1), Point(1, 0))
 
@@ -572,6 +572,32 @@ using Test
                     # Mixed representations
                     @test intersection_point(L₂, S) == (1//2, 1//2)
                     @test isnothing(intersection_point(L₁, S))
+                end
+
+                @testset "AdventOfCode.jl/Geometry/Lines/IntersectionPoints" begin
+                    S = LineSegment(Point(0, 0), Point(4, 4))
+
+                    # Unique lattice intersection
+                    @test points_of_intersection(
+                        S, LineSegment(Point(0, 4), Point(4, 0))
+                    ) == [Point(2, 2)]
+
+                    # Unique non-lattice intersection
+                    @test isempty(points_of_intersection(
+                        S, LineSegment(Point(0, 1), Point(1, 0))
+                    ))
+
+                    # Collinear overlap
+                    @test points_of_intersection(
+                        S, LineSegment(Point(2, 2), Point(6, 6))
+                    ) == [Point(2, 2), Point(3, 3), Point(4, 4)]
+
+                    # Disjoint segments
+                    @test isempty(points_of_intersection(
+                        S, LineSegment(Point(5, 5), Point(6, 6))
+                    ))
+
+                    @test points_of_intersection(Line(S), S) == points_on_line(S)
                 end
             end
         end
