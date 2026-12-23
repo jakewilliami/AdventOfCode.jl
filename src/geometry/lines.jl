@@ -1,6 +1,6 @@
 export Line, LineSegment
 export eachpoint, points_on_line
-export intersects
+export intersects, intersection_point
 
 
 ### Type Definitions ###
@@ -66,6 +66,15 @@ function eachpoint(L::LineSegment)
 end
 
 # Determine the range of integer steps along L that fall within bounds
+#
+# Adapted from:
+#   - github.com/jakewilliami/advent-of-code/blob/ed617db6/2024/day08/day08.jl#L36-L70
+#   - github.com/jakewilliami/advent-of-code/blob/ad0740ed/2021/day05/day05.rs#L304-L361
+#   - github.com/jakewilliami/advent-of-code/blob/ad0740ed/2021/day05/day05.rs#L422-L474
+#
+# See also:
+#   - wikipedia.org/wiki/Slab_method
+#   - wikipedia.org/wiki/Liang–Barsky_algorithm
 function _line_step_range(L::Line{N}, bounds::CartesianIndices{N}) where {N}
     isempty(bounds) && return 1:0
 
@@ -95,9 +104,6 @@ end
 
 # Enumerate all lattice points on an infinite line within the bounding box defined by
 # `bounds`.
-#
-# See implementation:
-#   - github.com/jakewilliami/advent-of-code/blob/ed617db6/2024/day08/day08.jl#L36-L70
 eachpoint(L::Line{N}, bounds::CartesianIndices{N}) where {N} =
     _eachpoint(L.a, L.step, _line_step_range(L, bounds))
 
@@ -155,3 +161,67 @@ function intersects(L::Line{2}, S::LineSegment{2})
 end
 
 intersects(S::LineSegment{2}, L::Line{2}) = intersects(L, S)
+
+# Calculate the unique intersection of two lines
+#
+# wikipedia.org/wiki/Line–line_intersection#Given_two_points_on_each_line_segment
+#
+# Adapted from:
+#   - github.com/jakewilliami/advent-of-code/blob/10835301/2026/day07/day07.jl#L255-L266
+#       (this was a problem for which I got help from a clanker, as I'm not overly familiar
+#        with these line intersection algorithms)
+function _intersection_point(
+    a::Point{2}, r::CartesianIndex{2},
+    b::Point{2}, s::CartesianIndex{2}
+)
+    denom = cross2d(r, s)
+
+    # Parallel or coincident lines have no unique intersection
+    iszero(denom) && return nothing
+
+    t = cross2d(b - a, s) // denom
+
+    return Tuple(a) .+ t .* Tuple(r)
+end
+
+intersection_point(L₁::Line{2}, L₂::Line{2}) =
+    _intersection_point(L₁.a, L₁.step, L₂.a, L₂.step)
+
+# Find the distinct endpoints of either segment that lie on both segments
+function _shared_endpoints(L₁::LineSegment{2}, L₂::LineSegment{2})
+    return Set{Point{2}}(
+        p for p in (L₁.a, L₁.b, L₂.a, L₂.b)
+        if p ∈ L₁ && p ∈ L₂
+    )
+end
+
+# Find the unique intersection point of two segments, if one exists.  Returns an
+# NTuple{2, Rational{Int}} or Nothing if no unique intersection exists.
+function intersection_point(L₁::LineSegment{2}, L₂::LineSegment{2})
+    intersects(L₁, L₂) || return nothing
+
+    p = _intersection_point(
+        L₁.a, L₁.b - L₁.a,
+        L₂.a, L₂.b - L₂.a
+    )
+
+    !isnothing(p) && return p
+
+    # Collinear or "degenerate" segments intersect at a unique point if exactly one distinct
+    # endpoint belongs to both segments
+    P = _shared_endpoints(L₁, L₂)
+
+    return isone(length(P)) ? Tuple(only(P)) .// 1 : nothing
+end
+
+function intersection_point(L::Line{2}, S::LineSegment{2})
+    intersects(L, S) || return nothing
+
+    # A degenerate segment represents a single point
+    S.a == S.b && return Tuple(S.a) .// 1
+
+    return _intersection_point(L.a, L.step, S.a, S.b - S.a)
+end
+
+intersection_point(S::LineSegment{2}, L::Line{2}) =
+    intersection_point(L, S)

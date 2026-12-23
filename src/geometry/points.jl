@@ -16,6 +16,10 @@ euclidean_distance(a::CartesianIndex{N}, b::CartesianIndex{N}) where {N} =
 
 # Decompose a displacement into a primitive integer step and its multiplier, such that δ = nd
 # Returns a named tuple
+#
+# See also:
+#   - math.stackexchange.com/a/301895
+#   - math.stackexchange.com/a/5082056
 function lattice_decomposition(δ::CartesianIndex{N}) where {N}
     n = gcd(Tuple(δ)...)
     d = iszero(n) ? δ : CartesianIndex(Tuple(δ) .÷ n)

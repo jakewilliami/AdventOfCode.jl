@@ -536,6 +536,43 @@ using Test
                 T = LineSegment(Point(5, 5), Point(6, 5))
                 @test intersects(L, T) && intersects(T, L)
                 @test !intersects(S, T)
+
+                @testset "AdventOfCode.jl/Geometry/Lines/IntersectionPoints" begin
+                    L₁ = Line(Point(0, 0), Point(1, 1))
+                    L₂ = Line(Point(0, 1), Point(1, 0))
+
+                    @test intersection_point(L₁, L₂) == (1//2, 1//2)
+                    @test isnothing(intersection_point(L₁, L₁))
+
+                    S = LineSegment(Point(0, 0), Point(4, 4))
+
+                    # Proper intersection
+                    @test intersection_point(
+                        S, LineSegment(Point(0, 4), Point(4, 0))
+                    ) == (2//1, 2//1)
+
+                    # Collinear segments sharing one endpoint
+                    @test intersection_point(
+                        S, LineSegment(Point(4, 4), Point(6, 6))
+                    ) == (4//1, 4//1)
+
+                    # Overlapping and disjoint segments
+                    @test isnothing(intersection_point(
+                        S, LineSegment(Point(2, 2), Point(6, 6))
+                    ))
+                    @test isnothing(intersection_point(
+                        S, LineSegment(Point(5, 0), Point(5, 6))
+                    ))
+
+                    # Degenerate segment
+                    @test intersection_point(
+                        S, LineSegment(Point(2, 2), Point(2, 2))
+                    ) == (2//1, 2//1)
+
+                    # Mixed representations
+                    @test intersection_point(L₂, S) == (1//2, 1//2)
+                    @test isnothing(intersection_point(L₁, S))
+                end
             end
         end
     end
