@@ -89,6 +89,7 @@ Modules I have written that are nested within the `AdventOfCode` module to help 
   - `is_lattice_point`: check whether the `RationalPoint{N}` lies on the lattice.
   - `Line{N}` and `LineSegment{N}`: types representing an infinite line or a segment on one, with constructors `{Line, LineSegment}(a::Point{N}, b::Point{N})`.  Both types support membership checks (i.e., is _p_ ∈ _L_, or does point _p_ exist on the line _L_).
   - `eachpoint(L::LineSegment)` (lazy) and `points_on_line(L::LineSegment)` (eager): get points on a line segment.  Both functions also support arguments to get points on an infinite line `L::Line` within bounds `bounds::CartesianIndices`.  For convenience, instead of `bounds`, you can pass an array to it and it will compute the points on a line that fall within the indices of that array.
+  - `rasterise_line(L::LineSegment{2})`: rasterise a line segment using [Bresenham's line algorithm](https://en.wikipedia.org/wiki/Bresenham's_line_algorithm).  Use this function when approximating a continuous line on a discrete grid, rather than finding all the lattice points that lie exactly on it (which is handled by `eachpoint`/`points_on_line`).
   - `intersects(L₁, L₂)`: determine whether two `Line`s or `LineSegment`s intersect, or `nothing` if none exist.
   - `intersection_point(L₁, L₂)`: determine the _unique_ intersection point (a `RationalPoint{N}`) of two `Line`s or `LineSegment`s, or `nothing` if none exist.
   - `points_of_intersection(L₁, L₂)`: determine all intersecting points (`RationalPoint{N}`s) of two `Line`s or `LineSegment`s.

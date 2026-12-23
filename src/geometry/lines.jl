@@ -1,6 +1,7 @@
 export Line, LineSegment
 export eachpoint, points_on_line
 export intersects, intersection_point, points_of_intersection
+export rasterise_line
 
 
 ### Type Definitions ###
@@ -259,3 +260,57 @@ end
 
 points_of_intersection(S::LineSegment{2}, L::Line{2}) =
     points_of_intersection(L, S)
+
+
+### Raterisation (Bresenham's Algorithm) ###
+
+# Rasterise a line segment using Bresenham's line algorithm.
+#
+# Use this function when approximating a continuous line on a discrete grid, rather than
+# finding all the lattice points that lie exactly on it (which is handled by points_on_line).
+#
+# Adapted from:
+#   - wikipedia.org/wiki/Bresenham's_line_algorithm
+#   - github.com/jakewilliami/advent-of-code/blob/ad0740ed/2021/day05/day05.rs#L292-L361
+function rasterise_line(L::LineSegment{2})
+    a, b = L.a, L.b
+    δ = b - a
+
+    # Identify the dominant axis (the one with the greater displacement)
+    major = abs(δ[1]) >= abs(δ[2]) ? 1 : 2
+    minor = 3 - major
+
+    # Always traverse the dominant axis in increasing order
+    reversed = a[major] > b[major]
+    if reversed
+        a, b = b, a
+    end
+
+    n = b[major] - a[major]
+    m = abs(b[minor] - a[minor])
+    s = sign(b[minor] - a[minor])
+
+    # Initial decision variable
+    D = 2m - n
+    y = a[minor]
+
+    P = Point{2}[]
+    sizehint!(P, n + 1)
+
+    for x in a[major]:b[major]
+        push!(P, major == 1 ? Point(x, y) : Point(y, x))
+
+        # Advance along the minor axis if the approximation error warrants it
+        if D > 0
+            y += s
+            D -= 2n
+        end
+
+        D += 2m
+    end
+
+    # Preserve the direction of the original segment
+    reversed && reverse!(P)
+
+    return P
+end

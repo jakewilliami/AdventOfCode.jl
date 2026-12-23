@@ -604,6 +604,27 @@ using Test
                     @test points_of_intersection(Line(S), S) == points_on_line(S)
                 end
             end
+
+            @testset "AdventOfCode.jl/Geometry/Lines/Rasterisation" begin
+                a, b = Point(0, 0), Point(2, 4)
+                S = LineSegment(a, b)
+
+                @test rasterise_line(S) ==
+                    [a, Point(0, 1), Point(1, 2), Point(1, 3), b]
+
+                @test rasterise_line(LineSegment(b, a)) ==
+                    reverse(rasterise_line(S))
+
+                # Steep negative gradient
+                @test rasterise_line(LineSegment(Point(0, 0), Point(4, -2))) ==
+                    [Point(0, 0), Point(1, 0), Point(2, -1), Point(3, -1), Point(4, -2)]
+
+                # Horizontal and degenerate segments
+                @test rasterise_line(LineSegment(Point(0, 0), Point(0, 3))) ==
+                    [Point(0, x) for x in 0:3]
+
+                @test rasterise_line(LineSegment(a, a)) == [a]
+            end
         end
     end
 end
